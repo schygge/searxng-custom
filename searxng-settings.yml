@@ -24,25 +24,28 @@ outgoing:
   pool_connections: 20
   pool_maxsize: 10
 
-# google cse trips "unusual traffic" rate limits from datacenter IPs (Render
-# egress, observed 2026-11-22) and DDG timed out on the stock 0.1-CPU box.
-# Keep DDG (it may recover), add bot-tolerant engines, drop google cse.
+# 2026-12-04 (Fo, CRIT-20261204-006): serper/tavily/firecrawl are all out of
+# credits, so this proxy is the ONLY live SERP rail. Live probes 16:12-16:20 CET
+# show yahoo + mwmbl IGNORE the site: operator (a site:fonecta.fi query returned
+# medicalnewstoday/timo.club junk), so every site:-scoped directory query is
+# unscoped garbage. google is re-enabled here as a retry: google's "unusual
+# traffic" CAPTCHA was observed 2026-11-22 from the Render egress IP, which may
+# have changed since. yep is added (present in this image's registry, untested).
+# If google keeps CAPTCHAing, the remaining scoping-capable options are a paid
+# SERP rail (CEO decision) or direct directory fetch (on hold, GDPR).
+# History (2026-11-22/24): seznam (10) and mwmbl (1) verified working from the
+# Render egress IP; brave yields once then suspends; bing bot-walled clean-empty;
+# qwant access denied; mojeek/marginalia/startpage/wikipedia absent from this
+# image's registry, so their entries never register.
 engines:
-  # Enabled: engines verified to return results from the Render shared egress IP
-  # (live probes 2026-11-24 ~08:40 CET, forced-engine tests): yahoo (10 results),
-  # seznam (10), mwmbl (1); brave yields but suspends after ~1 query
-  # ("too many requests" from datacenter IP); duckduckgo kept (may recover).
-  # Disabled: google / google cse (unusual-traffic CAPTCHA), bing (bot-walled,
-  # returns clean-empty), qwant (access denied).
-  # Removed: mojeek / marginalia / startpage / wikipedia entries - on the deployed
-  # image these names do not register (absent from /config engine registry, forced
-  # engine probes never ran them), so listing them appended broken definitions.
   - name: google cse
     disabled: true
   - name: google
-    disabled: true
+    disabled: false
   - name: bing
     disabled: true
+  - name: yep
+    disabled: false
   - name: duckduckgo
     disabled: false
   - name: brave
