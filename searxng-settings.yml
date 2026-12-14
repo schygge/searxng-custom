@@ -14,7 +14,6 @@ search:
     - json
 
 server:
-  secret_key: "sg7KrqV2Lx9mNb4Tq0WzAe8Hf1YdPc6U"
   limiter: false
   image_proxy: false
 
