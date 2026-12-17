@@ -23,28 +23,29 @@ outgoing:
   pool_connections: 20
   pool_maxsize: 10
 
-# 2026-12-04 (Fo, CRIT-20261204-006): serper/tavily/firecrawl are all out of
-# credits, so this proxy is the ONLY live SERP rail. Live probes 16:12-16:20 CET
-# show yahoo + mwmbl IGNORE the site: operator (a site:fonecta.fi query returned
-# medicalnewstoday/timo.club junk), so every site:-scoped directory query is
-# unscoped garbage. google is re-enabled here as a retry: google's "unusual
-# traffic" CAPTCHA was observed 2026-11-22 from the Render egress IP, which may
-# have changed since. yep is added (present in this image's registry, untested).
-# If google keeps CAPTCHAing, the remaining scoping-capable options are a paid
-# SERP rail (CEO decision) or direct directory fetch (on hold, GDPR).
-# History (2026-11-22/24): seznam (10) and mwmbl (1) verified working from the
-# Render egress IP; brave yields once then suspends; bing bot-walled clean-empty;
-# qwant access denied; mojeek/marginalia/startpage/wikipedia absent from this
-# image's registry, so their entries never register.
+# 2026-12-17 (Fo, SEARXNG-DEGRADE-20261216 ticket 40): the Dec 15 retry of
+# google from the shared Render egress IP FAILED — the Dec 16 midday burst was
+# followed by hours of HTTP-200-with-zero-results windows (hit rate 30-65% fell
+# to 0-20% from 14:00 CET), and the board consult (Gemini 3.8 Flash, Perplexity,
+# ChatGPT, Dec 17) identified upstream soft-blocking of datacenter-IP traffic as
+# the mechanism. google is disabled again (the 2026-11-22 CAPTCHA observation
+# stands), and the dead/noisy engines are pruned: qwant scored 0.0 reliability,
+# yep was an untested add from the failed commit, mwmbl scored 0.2 and is
+# documented in both config copies as off-topic noise on site: queries. The
+# remaining set is duckduckgo, brave, yahoo, seznam — the engines that actually
+# yielded results in the Dec 16-17 live probes. Fewer engines also cuts the
+# per-query fan-out that triggers the upstream throttling.
 engines:
   - name: google cse
     disabled: true
+  - name: qwant
+    disabled: true
   - name: google
-    disabled: false
+    disabled: true
   - name: bing
     disabled: true
   - name: yep
-    disabled: false
+    disabled: true
   - name: duckduckgo
     disabled: false
   - name: brave
@@ -54,4 +55,4 @@ engines:
   - name: seznam
     disabled: false
   - name: mwmbl
-    disabled: false
+    disabled: true
