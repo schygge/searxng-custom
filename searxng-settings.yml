@@ -24,8 +24,8 @@ outgoing:
   pool_connections: 20
   pool_maxsize: 10
 
-# This file is the master copy. The live service is built from the GitHub repository
-# schygge/searxng-custom: put the same file there, then press Manual Deploy in Render.
+# Master copy: infra/searxng/ in schygge/new-genealogy. Change it there, commit, and run
+# "npm run render:deploy", which copies it to schygge/searxng-custom and puts it live.
 #
 # SERP-JUNK-20261230, measured on the live service 30 Dec 2026:
 # - seznam: the only engine that answers with relevant pages. KEEP IT ON.
