@@ -16,6 +16,7 @@ search:
 server:
   limiter: false
   image_proxy: false
+  # Supply SEARXNG_SECRET via Render environment variables (never commit secret_key in YAML).
 
 outgoing:
   request_timeout: 4.0
@@ -23,36 +24,35 @@ outgoing:
   pool_connections: 20
   pool_maxsize: 10
 
-# 2026-12-17 (Fo, SEARXNG-DEGRADE-20261216 ticket 40): the Dec 15 retry of
-# google from the shared Render egress IP FAILED — the Dec 16 midday burst was
-# followed by hours of HTTP-200-with-zero-results windows (hit rate 30-65% fell
-# to 0-20% from 14:00 CET), and the board consult (Gemini 3.8 Flash, Perplexity,
-# ChatGPT, Dec 17) identified upstream soft-blocking of datacenter-IP traffic as
-# the mechanism. google is disabled again (the 2026-11-22 CAPTCHA observation
-# stands), and the dead/noisy engines are pruned: qwant scored 0.0 reliability,
-# yep was an untested add from the failed commit, mwmbl scored 0.2 and is
-# documented in both config copies as off-topic noise on site: queries. The
-# remaining set is duckduckgo, brave, yahoo, seznam — the engines that actually
-# yielded results in the Dec 16-17 live probes. Fewer engines also cuts the
-# per-query fan-out that triggers the upstream throttling.
+# This file is the master copy. The live service is built from the GitHub repository
+# schygge/searxng-custom: put the same file there, then press Manual Deploy in Render.
+#
+# SERP-JUNK-20261230, measured on the live service 30 Dec 2026:
+# - seznam: the only engine that answers with relevant pages. KEEP IT ON.
+# - yahoo: nothing for sv-SE, and 10 of 10 unrelated pages for en-US.
+# - brave: "Suspended: too many requests" on every search.
+# - duckduckgo: times out from Render, which costs up to 4 s. The Cloudflare relay
+#   (cloudflare-workers/serp-relay) asks DuckDuckGo itself.
+# - bing: unrelated pages. google: addresses that cannot be opened. qwant: access denied.
+# - mwmbl: off-topic noise on Swedish searches (16 Dec).
 engines:
-  - name: google cse
+  - name: seznam
+    disabled: false
+  - name: yahoo
     disabled: true
-  - name: qwant
+  - name: brave
+    disabled: true
+  - name: duckduckgo
     disabled: true
   - name: google
     disabled: true
+  - name: google cse
+    disabled: true
   - name: bing
     disabled: true
-  - name: yep
+  - name: qwant
     disabled: true
-  - name: duckduckgo
-    disabled: false
-  - name: brave
-    disabled: false
-  - name: yahoo
-    disabled: false
-  - name: seznam
-    disabled: false
   - name: mwmbl
+    disabled: true
+  - name: yep
     disabled: true
